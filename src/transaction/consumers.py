@@ -1,21 +1,18 @@
-import json
-from channels.generic.websocket import AsyncWebsocketConsumer
+from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
-class NotificationConsumer(AsyncWebsocketConsumer):
+GROUP = "notifications"
+
+
+class NotificationConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
+        if not self.scope["user"].is_authenticated:
+            await self.close()
+            return
+        await self.channel_layer.group_add(GROUP, self.channel_name)
         await self.accept()
 
-        if not self.channel_layer:
-            print("self.channel_layer is None")
+    async def disconnect(self, code):
+        await self.channel_layer.group_discard(GROUP, self.channel_name)
 
-        await self.channel_layer.group_add("notifications", self.channel_name)
-        print("Connected", self.channel_name)
-    
-    async def disconnect(self, close_code):
-        await self.channel_layer.group_discard("notifications", self.channel_name)
-        print("Disconnected", self.channel_name)
-    
     async def notify(self, event):
-        notification_count = event.get('notification_count', 0)
-        event['notification_count'] = notification_count + 1
-        await self.send(text_data=json.dumps(event))
+        await self.send_json({"message": event["message"], "detail": event["detail"]})

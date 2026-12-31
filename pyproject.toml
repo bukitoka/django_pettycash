@@ -1,23 +1,52 @@
-[tool.poetry]
+[project]
 name = "pettycash"
-version = "0.1.0"
-description = "Simple PettyCash Management App"
-authors = ["Kusuma <sensnerd@gmail.com>"]
+version = "1.0.0"
+description = "Simple petty cash management app."
+authors = [{ name = "Kusuma", email = "sensnerd@gmail.com" }]
 license = "MIT"
 readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "channels>=4.3",
+    "channels-redis>=4.3",
+    "daphne>=4.2",
+    "django>=5.2.20,<6.0",
+    "django-allauth[socialaccount]>=65.23",
+    "django-environ>=0.14",
+    "django-storages[s3]>=1.14",
+    "reportlab>=5.2",
+    "whitenoise>=6.12",
+]
 
-[tool.poetry.dependencies]
-python = "^3.11"
-django = "^4.2.18"
-python-dotenv = "^1.0.0"
-django-allauth = "^0.54.0"
-django-cors-headers = "^3.14.0"
-channels = "^4.0.0"
-daphne = "^4.0.0"
-pymongo = "^4.6.3"
-mysqlclient = "^2.1.1"
+[dependency-groups]
+dev = [
+    "django-stubs>=5.2,<6.0",
+    "ruff>=0.17",
+    "ty>=1.5",
+]
+# MySQL driver: needs the MySQL client headers, so it is only installed in Docker.
+mysql = ["mysqlclient>=2.3"]
+# Only for copying old receipts out of MongoDB GridFS.
+gridfs = ["pymongo>=4.20"]
 
+[tool.uv]
+package = false
 
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+[tool.ruff]
+line-length = 100
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Demo credentials and test passwords are intentional here.
+"**/tests.py" = ["S105", "S106"]
+"**/seed_demo.py" = ["S105", "S106"]
+
+[tool.ty.environment]
+extra-paths = ["src"]
+
+[tool.ty.analysis]
+# The GridFS driver is an optional dependency group used only by one command.
+allowed-unresolved-imports = ["bson.**", "gridfs.**", "pymongo.**"]

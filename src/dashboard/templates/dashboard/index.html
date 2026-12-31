@@ -1,8 +1,54 @@
-
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static pettycash %}
+{% block title %}Dashboard · Django PettyCash{% endblock %}
 
 {% block content %}
+  <div class="d-flex align-items-center mb-3">
+    <h1 class="h4 mb-0 me-auto">Dashboard</h1>
+    <form method="get">
+      <select class="form-select" name="year" aria-label="Year" data-autosubmit>
+        {% for option in years %}<option value="{{ option }}" {% if option == year %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
 
-{% include 'dashboard/dashboard.html' %}
-    
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3"><div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-body-secondary small">Total income</div>
+      <div class="fs-4 fw-semibold text-success stat-value">{{ summary.total_income|rupiah }}</div>
+    </div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-body-secondary small">Total expense</div>
+      <div class="fs-4 fw-semibold text-danger stat-value">{{ summary.total_expense|rupiah }}</div>
+    </div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-body-secondary small">Opening balance</div>
+      <div class="fs-4 fw-semibold stat-value">{{ summary.opening_balance|rupiah }}</div>
+    </div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-body-secondary small">Closing balance</div>
+      <div class="fs-4 fw-semibold text-primary stat-value">{{ summary.closing_balance|rupiah }}</div>
+    </div></div></div>
+  </div>
+
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <h2 class="h6">Income and expense in {{ year }}</h2>
+    <div class="chart-box"><canvas id="chart-monthly" aria-label="Monthly income and expense" role="img"></canvas></div>
+  </div></div>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
+      <h2 class="h6">Expense per account</h2>
+      <div class="chart-box"><canvas id="chart-account" aria-label="Expense per account" role="img"></canvas></div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
+      <h2 class="h6">Expense per site</h2>
+      <div class="chart-box"><canvas id="chart-site" aria-label="Expense per site" role="img"></canvas></div>
+    </div></div></div>
+  </div>
+  {{ charts|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}

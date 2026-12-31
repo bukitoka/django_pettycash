@@ -1,0 +1,31 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block head_title %}{% endblock head_title %} · Django PettyCash</title>
+  <link rel="icon" href="{% static 'images/favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  {% block extra_head %}{% endblock extra_head %}
+</head>
+<body>
+  {% block body %}
+    <main class="container min-vh-100 d-flex flex-column justify-content-center py-4">
+      <div class="card shadow-sm w-100 mx-auto auth-card">
+        <div class="card-body p-4">
+          <div class="text-center mb-4">
+            <img src="{% static 'images/logo.png' %}" width="70" height="47" alt="">
+            <div class="fw-semibold mt-2">Django PettyCash</div>
+          </div>
+          {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+          {% block content %}{% endblock content %}
+        </div>
+      </div>
+      {% if user.is_authenticated %}<p class="text-center mt-3"><a href="{% url 'dashboard' %}">Back to the app</a></p>{% endif %}
+    </main>
+  {% endblock body %}
+  {% block extra_body %}{% endblock extra_body %}
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <h1 class="h4 mb-0 me-auto">{% block heading %}{% endblock %}</h1>
+    <input class="form-control w-auto" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search…" aria-label="Search"
+           hx-get="{{ request.path }}" hx-trigger="input changed delay:300ms, search" hx-target="#results" hx-push-url="true">
+    <button class="btn btn-primary" type="button" hx-get="{% block create_url %}{% endblock %}" hx-target="#modal-content">
+      <i class="bi bi-plus-lg me-1"></i>{% block create_label %}Add{% endblock %}
+    </button>
+  </div>
+  <div class="card shadow-sm">
+    <div id="results">
+      {% block table %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}

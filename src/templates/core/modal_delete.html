@@ -1,0 +1,14 @@
+<form hx-post="{{ request.path }}" hx-target="#modal-content" hx-disabled-elt="find button[type=submit]">
+  <div class="modal-header">
+    <h2 class="modal-title h5">Delete this item?</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body">
+    <p class="mb-1"><strong>{{ object }}</strong></p>
+    <p class="mb-0 text-body-secondary">Related records are deleted too. This cannot be undone.</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+    <button type="submit" class="btn btn-danger">Delete</button>
+  </div>
+</form>

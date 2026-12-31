@@ -138,3 +138,7 @@ GitHub.sublime-settings
 
 # Mac OS
 .DS_Store
+# Project
+src/static-root/
+src/media-root/
+.ruff_cache/

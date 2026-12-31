@@ -1,0 +1,109 @@
+/* Brand tweaks on top of Bootstrap 5.3. Colors follow data-bs-theme. */
+:root,
+[data-bs-theme="light"] {
+  --bs-primary: #6d4bd8;
+  --bs-primary-rgb: 109, 75, 216;
+  --bs-link-color: #6d4bd8;
+  --bs-link-color-rgb: 109, 75, 216;
+  --bs-link-hover-color: #5535b8;
+  --bs-link-hover-color-rgb: 85, 53, 184;
+  --app-bg: #f4f5f9;
+}
+
+[data-bs-theme="dark"] {
+  --bs-primary: #9d83f0;
+  --bs-primary-rgb: 157, 131, 240;
+  --bs-link-color: #b4a0f5;
+  --bs-link-color-rgb: 180, 160, 245;
+  --bs-link-hover-color: #cabcf9;
+  --bs-link-hover-color-rgb: 202, 188, 249;
+  --app-bg: #14161b;
+}
+
+body {
+  background: var(--app-bg);
+}
+
+.btn-primary {
+  --bs-btn-bg: #6d4bd8;
+  --bs-btn-border-color: #6d4bd8;
+  --bs-btn-hover-bg: #5535b8;
+  --bs-btn-hover-border-color: #5535b8;
+  --bs-btn-active-bg: #4a2ea6;
+  --bs-btn-active-border-color: #4a2ea6;
+  --bs-btn-disabled-bg: #6d4bd8;
+  --bs-btn-disabled-border-color: #6d4bd8;
+}
+
+.card {
+  --bs-card-border-radius: 0.75rem;
+  --bs-card-inner-border-radius: 0.75rem;
+}
+
+.app-sidebar {
+  --bs-offcanvas-width: 15rem;
+}
+
+@media (min-width: 992px) {
+  .app-sidebar {
+    width: 15rem;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+  }
+}
+
+.app-sidebar .nav-link {
+  color: var(--bs-secondary-color);
+}
+
+.app-sidebar .nav-link:hover,
+.app-sidebar .nav-link.active {
+  color: var(--bs-primary);
+  background: rgba(var(--bs-primary-rgb), 0.1);
+}
+
+.table > :not(caption) > * > * {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.table td.wrap {
+  white-space: normal;
+  min-width: 12rem;
+}
+
+.stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-box {
+  position: relative;
+  height: 18rem;
+}
+
+.calendar td {
+  height: 4.5rem;
+  width: 14.28%;
+  vertical-align: top;
+}
+
+.auth-card {
+  max-width: 26rem;
+}
+
+.auth-card input:not([type="checkbox"]):not([type="hidden"]):not([type="radio"]) {
+  display: block;
+  width: 100%;
+}
+
+/* Lets wide tables scroll inside their card instead of widening the page. */
+.app-content {
+  min-width: 0;
+}
+
+.calendar {
+  table-layout: fixed;
+  --bs-table-cell-padding-x: 0.25rem;
+}

@@ -1,0 +1,43 @@
+{% load pettycash %}
+{% for report in reports %}
+  <section class="card shadow-sm mb-3">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2 bg-body">
+      <div class="me-auto">
+        <h2 class="h6 mb-0">{{ report.period|title }} report</h2>
+        <span class="small text-body-secondary">{{ report.account_name }} · {{ report.period_label }}</span>
+      </div>
+      <a class="btn btn-sm btn-primary" href="{% url 'report_pdf' report.period %}?account={{ report.account.pk|default:'' }}&date={{ report.start|date:'Y-m-d' }}">
+        <i class="bi bi-download me-1"></i>PDF
+      </a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Date</th><th class="text-end">Amount</th><th>Description</th><th>Type</th><th>Account</th><th>Category</th><th>User</th><th>Location</th></tr></thead>
+        <tbody>
+          {% for item in report.transactions %}
+            <tr>
+              <td>{{ item.date|date:"Y-m-d" }}</td>
+              <td class="text-end stat-value {% if item.type == 'income' %}text-success{% else %}text-danger{% endif %}">{{ item.amount|rupiah }}</td>
+              <td class="wrap">{{ item.description }}</td>
+              <td>{% include "transaction/_type.html" %}</td>
+              <td>{{ item.account.name }}</td>
+              <td>{{ item.category.name }}</td>
+              <td>{{ item.user.username }}</td>
+              <td>{{ item.location.site }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center text-body-secondary py-4">No data in this period.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer">
+      <dl class="row mb-0 small">
+        <dt class="col-6 col-md-3">Total income</dt><dd class="col-6 col-md-3 stat-value">{{ report.income_total|rupiah }}</dd>
+        <dt class="col-6 col-md-3">Opening balance</dt><dd class="col-6 col-md-3 stat-value">{{ report.opening_balance|rupiah }}</dd>
+        <dt class="col-6 col-md-3">Total expense</dt><dd class="col-6 col-md-3 stat-value">{{ report.expense_total|rupiah }}</dd>
+        <dt class="col-6 col-md-3">Closing balance</dt><dd class="col-6 col-md-3 stat-value">{{ report.closing_balance|rupiah }}</dd>
+      </dl>
+    </div>
+  </section>
+{% endfor %}
