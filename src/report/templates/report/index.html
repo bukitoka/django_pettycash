@@ -1,13 +1,5 @@
-
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Report · Django PettyCash{% endblock %}
 {% block content %}
-
-<div class="main-content">
-    <div class="content mt-0">
-		{% include 'report/weekly.html' %}
-		{% include 'report/monthly.html' %}
-	</div>
-</div>
-
+  {% for report in reports %}{% include "report/_card.html" %}{% endfor %}
 {% endblock %}

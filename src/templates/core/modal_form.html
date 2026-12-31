@@ -1,0 +1,30 @@
+<div class="close"><button type="button" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button></div>
+<div class="title">{{ title }}</div>
+<form hx-post="{{ request.path }}" hx-target="#modal-content" hx-encoding="multipart/form-data" hx-disabled-elt="find button[type=submit]" novalidate>
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="grid">
+    {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% if field.name == "receipt" %}
+          <div class="custom-file mb-3">
+            <label class="custom-file-label" for="{{ field.id_for_label }}">Choose file</label>
+            {{ field }}
+          </div>
+          {% if object.receipt %}
+            <small><a href="{% url 'transaction_receipt' object.pk %}" class="text-purple" target="_blank" rel="noopener">Click here to view the current receipt</a></small>
+          {% endif %}
+        {% else %}
+          {{ field }}
+        {% endif %}
+        {% if field.errors %}<span class="help-block">{{ field.errors|join:" " }}</span>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="row">
+    <div class="col-md-8"></div>
+    <div class="col-md-4">
+      <button class="btn btn-purple py-2 mt-5 w-100" type="submit">{{ submit_label }}</button>
+    </div>
+  </div>
+</form>

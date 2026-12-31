@@ -1,0 +1,24 @@
+<div class="table-responsive">
+  <table class="table">
+    <thead><tr><th>No</th><th>City</th><th>Area</th><th>Site</th><th>Address</th><th>Description</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for location in object_list %}
+        <tr>
+          <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+          <td>{{ location.city }}</td>
+          <td>{{ location.area }}</td>
+          <td>{{ location.site }}</td>
+          <td>{{ location.address }}</td>
+          <td>{{ location.description }}</td>
+          <td>
+            {% url 'location_update' location.pk as edit_url %}{% url 'location_delete' location.pk as delete_url %}
+            {% include "core/row_actions.html" %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center">No data available in table</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "core/pagination.html" %}

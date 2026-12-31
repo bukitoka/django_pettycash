@@ -1,12 +1,10 @@
 from django.urls import path
-from .views import PettycashAccountView, PettycashAjaxView, PettycashGroupAjaxView
+
+from . import views
 
 urlpatterns = [
-    path('', PettycashAccountView.as_view(), name='pettycash_account'),
-    path('ajax/get', PettycashAjaxView.as_view(), name='pcaccount_ajax_list'),
-    path('ajax/post', PettycashAjaxView.as_view(), name='pcaccount_ajax_post'),
-    path('ajax/get/<uuid:id>', PettycashAjaxView.as_view(), name='pcaccount_ajax_byid'),
-    path('ajax/update', PettycashAjaxView.as_view(), name='pcaccount_ajax_update'),
-    path('ajax/delete', PettycashAjaxView.as_view(), name='pcaccount_ajax_delete'),
-    path('ajax/get/group', PettycashGroupAjaxView.as_view(), name='pcaccount_ajax_group'),
+    path("", views.AccountListView.as_view(), name="pettycash_account"),
+    path("new/", views.AccountCreateView.as_view(), name="pettycash_account_create"),
+    path("<uuid:pk>/edit/", views.AccountUpdateView.as_view(), name="pettycash_account_update"),
+    path("<uuid:pk>/delete/", views.AccountDeleteView.as_view(), name="pettycash_account_delete"),
 ]

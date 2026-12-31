@@ -1,8 +1,38 @@
-
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static pettycash %}
 
 {% block content %}
+  <div class="card card-ext pt-3">
+    <div class="d-flex px-3 mt-1">
+      <h5 class="pt-2"><i class="bi bi-grid-fill text-purple me-3"></i>Dashboard</h5>
+      <div class="bg-purple-low text-purple px-5 pt-3 pb-0 card rounded border-0 ms-auto">
+        <form method="get"><p>Period:
+          {% if years|length > 1 %}
+            <select class="border-0 bg-transparent text-purple" name="year" aria-label="Year" data-autosubmit>
+              {% for option in years %}<option value="{{ option }}" {% if option == year %}selected{% endif %}>{{ option }}</option>{% endfor %}
+            </select>
+          {% else %}<span>{{ year }}</span>{% endif %}
+        </p></form>
+      </div>
+    </div>
+    <div class="my-3">
+      <div class="row px-3 gy-3">
+        <div class="col-md-3"><div class="card btn-outline-success border-0 p-3 rounded"><i>Total Income</i><div class="text-center mt-3"><h5>{{ summary.total_income|rupiah }}</h5></div></div></div>
+        <div class="col-md-3"><div class="card p-3 btn-outline-danger border-0 rounded"><i>Total Expense</i><div class="text-center mt-3"><h5>{{ summary.total_expense|rupiah }}</h5></div></div></div>
+        <div class="col-md-3"><div class="card p-3 btn-outline-primary border-0 rounded"><i>Opening Balance</i><div class="text-center mt-3"><h5>{{ summary.opening_balance|rupiah }}</h5></div></div></div>
+        <div class="col-md-3"><div class="card p-3 btn-outline-purple border-0 rounded"><i>Closing Balance</i><div class="text-center mt-3"><h5>{{ summary.closing_balance|rupiah }}</h5></div></div></div>
+      </div>
+    </div>
+    <div class="px-3 mb-3"><div class="card p-3 rounded"><div id="chart_bar"></div></div></div>
+    <div class="row px-3 mb-3 gy-3">
+      <div class="col-md-6"><div class="card p-3 rounded"><div id="chart_pie"></div></div></div>
+      <div class="col-md-6"><div class="card p-3 rounded"><div id="chart_pie2"></div></div></div>
+    </div>
+  </div>
+  {{ charts|json_script:"chart-data" }}
+{% endblock %}
 
-{% include 'dashboard/dashboard.html' %}
-    
+{% block scripts %}
+  <script src="{% static 'vendor/apexcharts.min.js' %}"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}

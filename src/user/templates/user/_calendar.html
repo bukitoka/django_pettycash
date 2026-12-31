@@ -1,0 +1,25 @@
+<div class="d-flex align-items-center mb-3">
+  <div class="btn-group">
+    <button class="btn btn-purple" type="button" hx-get="?month={{ previous_month|date:'Y-m' }}" hx-target="#calendar" aria-label="Previous month"><i class="bi bi-chevron-left"></i></button>
+    <button class="btn btn-purple" type="button" hx-get="?month={{ next_month|date:'Y-m' }}" hx-target="#calendar" aria-label="Next month"><i class="bi bi-chevron-right"></i></button>
+  </div>
+  <h5 class="mb-0 mx-auto">{{ month|date:"F Y" }}</h5>
+  <button class="btn btn-purple" type="button" hx-get="?month={{ today|date:'Y-m' }}" hx-target="#calendar">today</button>
+</div>
+<table class="table table-bordered calendar mb-0">
+  <thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+  <tbody>
+    {% for week in weeks %}
+      <tr>
+        {% for day, count in week %}
+          <td {% if day == today.day and month.month == today.month and month.year == today.year %}class="bg-purple-low"{% endif %}>
+            {% if day %}
+              <div class="text-end">{{ day }}</div>
+              {% if count %}<span class="badge bg-purple">{{ count }}</span>{% endif %}
+            {% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,29 @@
+{% load pettycash %}
+<div hx-get="{{ request.get_full_path }}" hx-trigger="crud:saved from:body" hx-target="#results"></div>
+<div class="px-3 py-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <span>Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} entries</span>
+  <ul class="pagination mb-0">
+    {% query_string_page 1 as first %}
+    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}"><a class="page-link" href="?{{ first }}" hx-get="?{{ first }}" hx-target="#results" hx-push-url="true">First</a></li>
+    {% if page_obj.has_previous %}
+      {% query_string_page page_obj.previous_page_number as previous %}
+      <li class="page-item"><a class="page-link" href="?{{ previous }}" hx-get="?{{ previous }}" hx-target="#results" hx-push-url="true">Previous</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Previous</span></li>
+    {% endif %}
+    {% for number in page_obj.paginator.page_range %}
+      {% if number >= page_obj.number|add:"-2" and number <= page_obj.number|add:"2" %}
+        {% query_string_page number as query %}
+        <li class="page-item {% if number == page_obj.number %}active{% endif %}"><a class="page-link" href="?{{ query }}" hx-get="?{{ query }}" hx-target="#results" hx-push-url="true">{{ number }}</a></li>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      {% query_string_page page_obj.next_page_number as next %}
+      <li class="page-item"><a class="page-link" href="?{{ next }}" hx-get="?{{ next }}" hx-target="#results" hx-push-url="true">Next</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Next</span></li>
+    {% endif %}
+    {% query_string_page page_obj.paginator.num_pages as last %}
+    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}"><a class="page-link" href="?{{ last }}" hx-get="?{{ last }}" hx-target="#results" hx-push-url="true">Last</a></li>
+  </ul>
+</div>

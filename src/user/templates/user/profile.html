@@ -1,68 +1,42 @@
-
-<div class="main-content">
-    <div class="card card-ext">
-        <div class="row">
-            <div class="col-3 pr-0 border-right">
-                <div class="card p-3 border-0 text-center bg-transparent">
-                    <div class="d-flex mx-auto my-3 avatar-border border-1">
-                        <div id="avatar_loading" class="spinner-border text-primary d-none"></div>
-                        <img id="user_avatar" class="avatar" alt="avatar">
-                    </div>
-                    <h6 class="mt-3 mb-1">
-                        <b id="user_name"></b>
-                    </h6>
-                    <div class="d-flex mx-auto mt-2">
-                        <a style="cursor: default;" class="btn btn-sm bg-purple-low text-purple px-3 rounded-pill"><i class="fas fa-badge-check mr-2"></i><small id="user_level"></small></a>
-                    </div>
-                </div>
-                
-                <div class="card mt-3 mb-5 border-0 bg-transparent">
-                    <div class="d-flex pl-3 mb-2"><button id="menu_personal" style="width: 100%;" type="button" class="btn py-2 px-3 mr-2 link rounded text-left active"><i class="fas fa-user mr-3"></i> Personal</button><div class="line-active bg-purple"></div></div>
-                    <div class="d-flex pl-3 mb-2"><button id="menu_calendar" style="width: 100%;" type="button" class="btn py-2 px-3 mr-2 link rounded text-left"><i class="fa-solid fa-calendar mr-3"></i>Calendar</button><div class="line-active"></div></div>
-                </div>
-
-            </div>
-            <div class="col-9 pl-0">
-                <h5 class="px-3 mt-3 mb-5">Details</h5>
-                <div id="personal-container" style="display: block;">
-                    <h6 class="px-3 my-3">Personal</h6>
-                    
-                    <div class="card p-3 border-0 bg-transparent">
-                        <div id="alertcopy"></div>
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label>First Name</label>
-                                <input id="data_firstname" type="text" class="form-control profileform border-0" disabled>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label>Last Name</label>
-                                <input id="data_lastname" type="text" class="form-control font-italic profileform border-0" disabled>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label>Username</label>
-                                <input id="data_username" type="text" class="form-control profileform border-0" disabled>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label>Email</label>
-                                <input id="data_email" type="text" class="form-control font-italic profileform border-0" disabled>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="calendar-container" style="display: none;">
-                    <h6 class="px-3 my-3">Calendar</h6>
-                    
-                    <div class="card p-3 border-0 bg-transparent">
-                        <div class="card mt-3 pt-3" >
-                            <div id="calendar-view" style="width: 100% !important; height: 100px !important;"></div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Profile · Django PettyCash{% endblock %}
+{% block content %}
+  <div class="card card-ext">
+    <div class="row g-0">
+      <div class="col-md-3 border-end">
+        <div class="card p-3 border-0 text-center bg-transparent">
+          <div class="d-flex mx-auto my-3 avatar-border"><img class="avatar" src="{% static 'images/avatar.png' %}" alt="avatar"></div>
+          <h6 class="mt-3 mb-1"><b>{{ user.get_full_name|default:user.username }}</b></h6>
+          <div class="d-flex justify-content-center mt-2">
+            <span class="btn btn-sm bg-purple-low text-purple px-3 rounded-pill"><i class="bi bi-patch-check-fill me-2"></i><small>{% if user.is_superuser %}Superuser{% else %}Staff{% endif %}</small></span>
+          </div>
         </div>
+        <div class="card mt-3 mb-5 border-0 bg-transparent" role="tablist">
+          <div class="d-flex ps-3 mb-2"><button type="button" class="btn py-2 px-3 me-2 link rounded text-start w-100 active" data-bs-toggle="pill" data-bs-target="#personal" role="tab"><i class="bi bi-person-fill me-3"></i>Personal</button><div class="line-active"></div></div>
+          <div class="d-flex ps-3 mb-2"><button type="button" class="btn py-2 px-3 me-2 link rounded text-start w-100" data-bs-toggle="pill" data-bs-target="#calendar-tab" role="tab"><i class="bi bi-calendar3 me-3"></i>Calendar</button><div class="line-active"></div></div>
+        </div>
+      </div>
+      <div class="col-md-9">
+        <h5 class="px-3 mt-3 mb-5">Details</h5>
+        <div class="tab-content">
+          <div class="tab-pane show active" id="personal" role="tabpanel">
+            <h6 class="px-3 my-3">Personal</h6>
+            <div class="card p-3 border-0 bg-transparent">
+              <div class="row">
+                <div class="mb-3 col-md-6"><label>First Name</label><input type="text" class="form-control profileform border-0" value="{{ user.first_name }}" disabled></div>
+                <div class="mb-3 col-md-6"><label>Last Name</label><input type="text" class="form-control fst-italic profileform border-0" value="{{ user.last_name }}" disabled></div>
+                <div class="mb-3 col-md-6"><label>Username</label><input type="text" class="form-control profileform border-0" value="{{ user.username }}" disabled></div>
+                <div class="mb-3 col-md-6"><label>Email</label><input type="text" class="form-control fst-italic profileform border-0" value="{{ user.email }}" disabled></div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane" id="calendar-tab" role="tabpanel">
+            <h6 class="px-3 my-3">Calendar</h6>
+            <div class="card m-3 p-3" id="calendar">{% include "user/_calendar.html" %}</div>
+          </div>
+        </div>
+      </div>
     </div>
-</div>
+  </div>
+{% endblock %}

@@ -1,132 +1,61 @@
-
-from django.views.generic import TemplateView, View
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import JsonResponse
-from django.db.models import Sum
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
+from django.utils import timezone
+from django.utils.cache import patch_vary_headers
+from django.views.generic import TemplateView
 
-from datetime import datetime, timedelta
-import calendar
-from transaction.models import PettyCashTransaction
+from pettycash_account.models import PettyCashAccount
+
+from .forms import ReportFilterForm
+from .services import PERIODS, build_report, render_pdf
+
+
+def filters(form: ReportFilterForm):
+    day = form.cleaned_data.get("date") or timezone.localdate()
+    return day, form.cleaned_data.get("account")
 
 
 class ReportView(LoginRequiredMixin, TemplateView):
-    template_name = 'report/index.html'
+    """Weekly and monthly cards. Each one re-renders itself when its account filter changes."""
 
-class WeeklyReportAjaxView(LoginRequiredMixin, View):
+    template_name = "report/index.html"
 
-    def get_week_transactions(self, id, week_start, week_end):
-        if id == '':
-            transactions = PettyCashTransaction.objects.filter(
-                date__gte=week_start, date__lte=week_end
-            ).order_by("date")
-        else:
-            transactions = PettyCashTransaction.objects.filter(
-                date__gte=week_start, date__lte=week_end, account_id=id
-            ).order_by("date")
+    def get_periods(self) -> tuple[str, ...]:
+        target = self.request.headers.get("HX-Target", "")
+        period = target.removeprefix("report-")
+        return (period,) if period in PERIODS else PERIODS
 
-        return transactions
-    
-    def get_week_totals(self, transactions):
-        income_total = 0
-        expense_total = 0
-        for transaction in transactions:
-            if transaction.type == "income":
-                income_total += transaction.amount
-            elif transaction.type == "expense":
-                expense_total += transaction.amount
-        return income_total, expense_total
+    def get_template_names(self):
+        return ["report/_card.html"] if len(self.get_periods()) == 1 else [self.template_name]
 
-    def generate_week_report(self, id, week_start, week_end):
-        transactions = self.get_week_transactions(id, week_start, week_end)
-        income_total, expense_total = self.get_week_totals(transactions)
+    def get_context_data(self, **kwargs):
+        form = ReportFilterForm(self.request.GET)
+        day, account = filters(form) if form.is_valid() else (timezone.localdate(), None)
+        reports = [build_report(period, day, account) for period in self.get_periods()]
+        return super().get_context_data(
+            report=reports[0],
+            reports=reports,
+            accounts=PettyCashAccount.objects.all(),
+            **kwargs,
+        )
 
-        if id == '':
-            account = 'All Accounts'
-            opening_balance = transactions.values('account').annotate(Sum('account__balance')).aggregate(Sum('account__balance'))['account__balance__sum'] or 0
-        else:
-            account = transactions.first().account.name
-            opening_balance = transactions.first().account.balance
-
-        report = {
-            "transactions": list(transactions.values("id", "date", "amount", "description", "type", "account__name", "category__name", "user__username", "location__site")),
-            "transactions_count": transactions.count(),
-            "income_total": income_total,
-            "expense_total": expense_total,
-            "opening_balance": opening_balance,
-            "closing_balance": opening_balance + income_total - expense_total,
-            "period": f"{week_start.strftime('%d %b %Y')} - {week_end.strftime('%d %b %Y')}",
-            "account": account,
-        }
-        return report
-
-    def get(self, request, year, month, day):
-        id = request.GET.get("id")
-        date = datetime(year, month, day)
-        week_start = date.date() - timedelta(days=date.weekday())
-
-        week_end = week_start + timedelta(days=6)
-
-        try:
-            report = self.generate_week_report(id, week_start, week_end)
-            return JsonResponse({'data': report, 'status': 'success'})
-        except Exception as e:
-            return JsonResponse({"status": 'Data not found'})
+    def render_to_response(self, context, **response_kwargs):
+        response = super().render_to_response(context, **response_kwargs)
+        patch_vary_headers(response, ["HX-Target"])
+        return response
 
 
-class MonthlyReportAjaxView(LoginRequiredMixin, View):
-
-    def get_month_transactions(self, id, month_start, month_end):
-        if id == '':
-            transactions = PettyCashTransaction.objects.filter(
-                date__gte=month_start, date__lte=month_end
-            ).order_by("date")
-        else:
-            transactions = PettyCashTransaction.objects.filter(
-                date__gte=month_start, date__lte=month_end, account_id=id
-            ).order_by("date")
-
-        return transactions
-    
-    def get_month_totals(self, transactions):
-        income_total = 0
-        expense_total = 0
-        for transaction in transactions:
-            if transaction.type == "income":
-                income_total += transaction.amount
-            elif transaction.type == "expense":
-                expense_total += transaction.amount
-        return income_total, expense_total
-
-    def generate_month_report(self, id, month_start, month_end):
-        transactions = self.get_month_transactions(id, month_start, month_end)
-        income_total, expense_total = self.get_month_totals(transactions)
-
-        if id == '':
-            account = 'All Accounts'
-            opening_balance = transactions.values('account').annotate(Sum('account__balance')).aggregate(Sum('account__balance'))['account__balance__sum'] or 0
-        else:
-            account = transactions.first().account.name
-            opening_balance = transactions.first().account.balance
-
-        report = {
-            "transactions": list(transactions.values("id", "date", "amount", "description", "type", "account__name", "category__name", "user__username", "location__site")),
-            "transactions_count": transactions.count(),
-            "income_total": income_total,
-            "expense_total": expense_total,
-            "opening_balance": opening_balance,
-            "closing_balance": opening_balance + income_total - expense_total,
-            "period": f"{month_start.strftime('%d %b %Y')} - {month_end.strftime('%d %b %Y')}",
-            "account": account,
-        }
-        return report
-
-    def get(self, request, year, month, day):
-        id = request.GET.get("id")
-        month_start = datetime(year, month, 1)
-        month_end = datetime(year, month, calendar.monthrange(year, month)[1])
-
-        try:
-            report = self.generate_month_report(id, month_start, month_end)
-            return JsonResponse({'data': report, 'status': 'success'})
-        except Exception as e:
-            return JsonResponse({"status": 'Data not found', "message": str(e)})
+@login_required
+def pdf(request, period):
+    if period not in PERIODS:
+        raise Http404("Unknown report period")
+    form = ReportFilterForm(request.GET)
+    if not form.is_valid():
+        return HttpResponseBadRequest("Invalid filter")
+    day, account = filters(form)
+    report = build_report(period, day, account)
+    response = HttpResponse(render_pdf(report), content_type="application/pdf")
+    filename = f"pettycash-{period}-{report.start:%Y%m%d}-{report.end:%Y%m%d}.pdf"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response

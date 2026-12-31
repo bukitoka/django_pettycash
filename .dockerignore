@@ -1,0 +1,9 @@
+.git
+.venv
+**/__pycache__
+**/.env
+**/*.sqlite3
+.ruff_cache
+src/static-root
+src/media-root
+screenshot

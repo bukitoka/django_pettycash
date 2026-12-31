@@ -1,0 +1,44 @@
+{% load static %}
+{% with page=request.resolver_match.url_name %}
+<header style="z-index: 150;">
+  <div class="max-height d-flex flex-column justify-content-between">
+    <div class="top d-flex flex-column">
+      <a class="logo mt-3 mb-5 d-flex align-items-center sidebar" href="{% url 'dashboard' %}">
+        <img src="{% static 'images/logo.png' %}" style="height: 18px; width: 28px; margin-left: 16px;" alt="">
+        <p style="margin-left: 15px"><b>Django PettyCash</b></p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'dashboard' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'dashboard' %}aria-current="page"{% endif %} href="{% url 'dashboard' %}">
+        <i class="bi bi-grid h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Dashboard</p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'location' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'location' %}aria-current="page"{% endif %} href="{% url 'location' %}">
+        <i class="bi bi-geo-alt h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Location</p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'pettycash_account' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'pettycash_account' %}aria-current="page"{% endif %} href="{% url 'pettycash_account' %}">
+        <i class="bi bi-wallet2 h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Account</p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'transaction' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'transaction' %}aria-current="page"{% endif %} href="{% url 'transaction' %}">
+        <i class="bi bi-journal-text h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Transaction</p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'report' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'report' %}aria-current="page"{% endif %} href="{% url 'report' %}">
+        <i class="bi bi-cloud-arrow-down h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Report</p>
+      </a>
+    </div>
+    <div class="bottom d-flex flex-column border-top pt-3">
+      <a class="logo mb-1 d-flex align-items-center sidebar {% if page == 'profile' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'profile' %}aria-current="page"{% endif %} href="{% url 'profile' %}">
+        <i class="bi bi-person-circle h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Profile</p>
+      </a>
+      <a class="logo mb-1 d-flex align-items-center sidebar {% if page == 'notifications' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'notifications' %}aria-current="page"{% endif %} href="{% url 'notifications' %}">
+        <i class="bi bi-bell h5 nav-icon" aria-hidden="true"></i>
+        <span class="badge badge-danger nav-badge d-none" data-notification-badge>0</span>
+        <p class="nav-label">Notification</p>
+      </a>
+      <form method="post" action="{% url 'account_logout' %}">
+        {% csrf_token %}
+        <button class="logo mb-1 d-flex align-items-center text-secondary sidebar" type="submit">
+          <i class="bi bi-power h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Log Out</p>
+        </button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endwith %}

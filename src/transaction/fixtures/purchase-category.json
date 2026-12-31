@@ -1,6 +1,7 @@
 [
     {
         "model": "transaction.purchasecategory",
+        "pk": "a3000000-0000-4000-8000-000000000001",
         "fields": {
             "name": "ATK Kantor",
             "description": "Pembelian ATK untuk kantor"
@@ -8,6 +9,7 @@
     },
     {
         "model": "transaction.purchasecategory",
+        "pk": "a3000000-0000-4000-8000-000000000002",
         "fields": {
             "name": "Spare Part Kamera",
             "description": "Pembelian spare part untuk kamera"
@@ -15,6 +17,7 @@
     },
     {
         "model": "transaction.purchasecategory",
+        "pk": "a3000000-0000-4000-8000-000000000003",
         "fields": {
             "name": "Reimburse Transport",
             "description": "Reimburse transport untuk karyawan"
@@ -22,6 +25,7 @@
     },
     {
         "model": "transaction.purchasecategory",
+        "pk": "a3000000-0000-4000-8000-000000000004",
         "fields": {
             "name": "Reimburse Telekomunikasi",
             "description": "Reimburse telekomunikasi untuk karyawan"
@@ -29,6 +33,7 @@
     },
     {
         "model": "transaction.purchasecategory",
+        "pk": "a3000000-0000-4000-8000-000000000005",
         "fields": {
             "name": "Pembelian barang fresh",
             "description": "Pembelian barang segar untuk kantin"
