@@ -1,6 +1,6 @@
 {% extends "core/list_page.html" %}
-{% block title %}Account · Django PettyCash{% endblock %}
-{% block heading %}Petty cash account{% endblock %}
+{% block title %}Pettycash Account · Django PettyCash{% endblock %}
+{% block heading %}<i class="bi bi-wallet-fill text-purple me-3"></i>Pettycash Account{% endblock %}
 {% block create_url %}{% url 'pettycash_account_create' %}{% endblock %}
-{% block create_label %}Add account{% endblock %}
+{% block create_label %}Add Account{% endblock %}
 {% block table %}{% include "pettycash_account/_table.html" %}{% endblock %}

@@ -20,14 +20,27 @@
 
 <br>
 
+> [!WARNING]
+> **This project is for learning only.** It is a sample app for practising Django and is not
+> meant for production use or for keeping real financial records. It is provided as is, without
+> any warranty. Use it at your own risk.
+
 ## Features
 
 - Manage locations, petty cash accounts and transactions, with receipt uploads
 - Dashboard with yearly totals and charts
+- Profile page with a transaction calendar
 - Weekly and monthly reports with PDF download
 - Email sign-in with verification, plus optional Google sign-in
 - Live notifications over websockets
-- Light and dark mode
+
+## Known limitations
+
+Among the reasons not to use it for real data:
+
+- Every signed-in user can see and change all data, and anyone can sign up.
+- Adding a transaction does not update the account balance.
+- The demo account and the passwords in `compose.yaml` are public. They are for local use only.
 
 ## Tech stack
 
@@ -36,12 +49,13 @@
 | Language | Python 3.14 |
 | Framework | Django 5.2 LTS, django-allauth, Channels (Daphne) |
 | Database | MySQL 8.4 (SQLite when `DATABASE_URL` is not set) |
-| Front end | Django templates, htmx 2, Bootstrap 5.3, Bootstrap Icons, Chart.js 4 |
+| Front end | Django templates, htmx 2, Bootstrap 5.3, Bootstrap Icons, ApexCharts 4, SweetAlert2 |
 | Services | Valkey (notifications), RustFS or any S3 (receipts), MailCrab (local email) |
 | Tooling | [uv](https://docs.astral.sh/uv/), [Ruff](https://docs.astral.sh/ruff/), [ty](https://docs.astral.sh/ty/), Docker Compose, Make |
 
 The front end has no build step. Third-party files are committed in `src/static/vendor/`
-(Bootstrap 5.3.9, Bootstrap Icons 1.13.2, htmx 2.0.11, Chart.js 4.6.4).
+(Bootstrap 5.3.9, Bootstrap Icons 1.13.2, htmx 2.0.11, ApexCharts 4.7.0, SweetAlert2 11.27.2). The app's own styles are in
+`src/static/css/styles.css`.
 
 ## Getting started
 
@@ -52,7 +66,8 @@ make seed   # first time: create the database and demo data
 make up     # start at http://localhost:8000
 ```
 
-Demo account: `admin@example.com` / `pettycash-demo-123`.
+Demo account: `admin@example.com` / `pettycash-demo-123`. `make seed` creates it only when `DEBUG`
+is on.
 
 | Service | URL |
 | --- | --- |
@@ -98,12 +113,23 @@ Run `make` to list them all.
 | `make prod` | Build the production image |
 | `make reset` | **Delete** the local database and uploads |
 
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `src/django_pettycash/` | Settings, URLs and the ASGI app |
+| `src/core/` | Shared views, forms, template tags and the tests |
+| `src/dashboard/`, `location/`, `pettycash_account/`, `transaction/`, `report/`, `user/` | One app per area |
+| `src/templates/`, `src/static/` | Shared templates, styles, scripts and images |
+
 ## Configuration
 
 Settings come from environment variables or a `.env` file at the repository root.
 See [.env.example](.env.example).
 
 ## Deploying
+
+These steps are here to learn how a Django deployment works; see the warning at the top.
 
 ```bash
 make prod

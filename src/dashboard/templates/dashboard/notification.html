@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Notification · Django PettyCash{% endblock %}
 {% block content %}
-  <h1 class="h4 mb-3">Notification</h1>
-  <div class="card shadow-sm">
-    <ul class="list-group list-group-flush" id="notification-list">
-      <li class="list-group-item text-center text-body-secondary py-4">No notifications yet.</li>
-    </ul>
+  <div class="card card-ext pt-3">
+    <div class="d-flex px-3 mt-1">
+      <h5 class="pt-2"><i class="bi bi-bell-fill text-purple me-3"></i>Notification</h5>
+    </div>
+    <div class="mt-3 p-3">
+      <ul class="list-unstyled mb-0" id="notification-list">
+        <li class="card p-3 rounded border-0 text-center text-purple bg-purple-low"><h6 class="mb-0">No Notification</h6></li>
+      </ul>
+    </div>
   </div>
 {% endblock %}

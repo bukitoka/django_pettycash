@@ -16,14 +16,16 @@ class LocationListView(SearchListView):
 class LocationCreateView(ModalCreateView):
     model = Location
     form_class = LocationForm
-    title = "Add location"
+    title = "Add New Location"
+    submit_label = "Save Location"
     success_url = reverse_lazy("location")
 
 
 class LocationUpdateView(ModalUpdateView):
     model = Location
     form_class = LocationForm
-    title = "Update location"
+    title = "Update Location"
+    submit_label = "Update Location"
     success_url = reverse_lazy("location")
 
 

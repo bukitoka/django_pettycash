@@ -38,14 +38,16 @@ class TransactionFormKwargs(FormMixin):
 class TransactionCreateView(TransactionFormKwargs, ModalCreateView):
     model = PettyCashTransaction
     form_class = TransactionForm
-    title = "Add transaction"
+    title = "Add New Transaction"
+    submit_label = "Save Transaction"
     success_url = reverse_lazy("transaction")
 
 
 class TransactionUpdateView(TransactionFormKwargs, ModalUpdateView):
     model = PettyCashTransaction
     form_class = TransactionForm
-    title = "Update transaction"
+    title = "Update Transaction"
+    submit_label = "Update Transaction"
     success_url = reverse_lazy("transaction")
 
 

@@ -8,37 +8,31 @@
   <link rel="icon" href="{% static 'images/favicon.ico' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <script src="{% static 'js/theme.js' %}"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <div class="d-lg-flex">
+  <div class="app d-flex">
     {% include "core/sidebar.html" %}
-    <div class="flex-grow-1 app-content">
-      <header class="navbar bg-body border-bottom d-lg-none px-3">
-        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Open menu">
-          <i class="bi bi-list"></i>
-        </button>
-        <span class="navbar-brand me-0">Django PettyCash</span>
-      </header>
-      <main class="container-fluid p-3 p-lg-4">
-        {% for message in messages %}
-          <div class="alert alert-info">{{ message }}</div>
-        {% endfor %}
+    <main class="main-content">
+      {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+      <div class="content mt-0">
         {% block content %}{% endblock %}
-      </main>
-    </div>
+      </div>
+    </main>
   </div>
 
   <div class="modal fade" id="modal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content" id="modal-content"></div>
+    <div class="modal-dialog popup-dialog">
+      <div class="modal-content popup-prospek-box" id="modal-content"></div>
     </div>
   </div>
-  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite"></div>
 
   <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'vendor/htmx.min.js' %}"></script>
+  <script src="{% static 'vendor/sweetalert2.min.js' %}"></script>
   <script src="{% static 'js/app.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>

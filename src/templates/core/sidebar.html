@@ -1,34 +1,44 @@
 {% load static %}
-<nav class="app-sidebar offcanvas-lg offcanvas-start bg-body border-end" id="sidebar" tabindex="-1" aria-label="Main">
-  <div class="offcanvas-body d-flex flex-column h-100 p-3">
-    <a class="d-flex align-items-center gap-2 mb-4 text-decoration-none text-body" href="{% url 'dashboard' %}">
-      <img src="{% static 'images/logo.png' %}" width="32" height="21" alt="">
-      <strong>Django PettyCash</strong>
-    </a>
-    {% with page=request.resolver_match.url_name %}
-    <ul class="nav nav-pills flex-column gap-1">
-      <li class="nav-item"><a class="nav-link {% if page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid me-2"></i>Dashboard</a></li>
-      <li class="nav-item"><a class="nav-link {% if page == 'location' %}active{% endif %}" href="{% url 'location' %}"><i class="bi bi-geo-alt me-2"></i>Location</a></li>
-      <li class="nav-item"><a class="nav-link {% if page == 'pettycash_account' %}active{% endif %}" href="{% url 'pettycash_account' %}"><i class="bi bi-wallet2 me-2"></i>Account</a></li>
-      <li class="nav-item"><a class="nav-link {% if page == 'transaction' %}active{% endif %}" href="{% url 'transaction' %}"><i class="bi bi-receipt me-2"></i>Transaction</a></li>
-      <li class="nav-item"><a class="nav-link {% if page == 'report' %}active{% endif %}" href="{% url 'report' %}"><i class="bi bi-file-earmark-arrow-down me-2"></i>Report</a></li>
-    </ul>
-    <ul class="nav nav-pills flex-column gap-1 mt-auto pt-3 border-top">
-      <li class="nav-item"><a class="nav-link {% if page == 'profile' %}active{% endif %}" href="{% url 'profile' %}"><i class="bi bi-person-circle me-2"></i>Profile</a></li>
-      <li class="nav-item">
-        <a class="nav-link {% if page == 'notifications' %}active{% endif %}" href="{% url 'notifications' %}">
-          <i class="bi bi-bell me-2"></i>Notification
-          <span class="badge rounded-pill text-bg-danger ms-1 d-none" data-notification-badge>0</span>
-        </a>
-      </li>
-      <li class="nav-item"><button class="nav-link w-100 text-start" type="button" data-theme-toggle><i class="bi bi-circle-half me-2"></i>Theme</button></li>
-      <li class="nav-item">
-        <form method="post" action="{% url 'account_logout' %}">
-          {% csrf_token %}
-          <button class="nav-link w-100 text-start" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Log out</button>
-        </form>
-      </li>
-    </ul>
-    {% endwith %}
+{% with page=request.resolver_match.url_name %}
+<header style="z-index: 150;">
+  <div class="max-height d-flex flex-column justify-content-between">
+    <div class="top d-flex flex-column">
+      <a class="logo mt-3 mb-5 d-flex align-items-center sidebar" href="{% url 'dashboard' %}">
+        <img src="{% static 'images/logo.png' %}" style="height: 18px; width: 28px; margin-left: 16px;" alt="">
+        <p style="margin-left: 15px"><b>Django PettyCash</b></p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'dashboard' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'dashboard' %}aria-current="page"{% endif %} href="{% url 'dashboard' %}">
+        <i class="bi bi-grid h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Dashboard</p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'location' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'location' %}aria-current="page"{% endif %} href="{% url 'location' %}">
+        <i class="bi bi-geo-alt h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Location</p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'pettycash_account' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'pettycash_account' %}aria-current="page"{% endif %} href="{% url 'pettycash_account' %}">
+        <i class="bi bi-wallet2 h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Account</p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'transaction' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'transaction' %}aria-current="page"{% endif %} href="{% url 'transaction' %}">
+        <i class="bi bi-journal-text h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Transaction</p>
+      </a>
+      <a class="logo mb-3 d-flex align-items-center sidebar {% if page == 'report' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'report' %}aria-current="page"{% endif %} href="{% url 'report' %}">
+        <i class="bi bi-cloud-arrow-down h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Report</p>
+      </a>
+    </div>
+    <div class="bottom d-flex flex-column border-top pt-3">
+      <a class="logo mb-1 d-flex align-items-center sidebar {% if page == 'profile' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'profile' %}aria-current="page"{% endif %} href="{% url 'profile' %}">
+        <i class="bi bi-person-circle h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Profile</p>
+      </a>
+      <a class="logo mb-1 d-flex align-items-center sidebar {% if page == 'notifications' %}text-purple{% else %}text-secondary{% endif %}" {% if page == 'notifications' %}aria-current="page"{% endif %} href="{% url 'notifications' %}">
+        <i class="bi bi-bell h5 nav-icon" aria-hidden="true"></i>
+        <span class="badge badge-danger nav-badge d-none" data-notification-badge>0</span>
+        <p class="nav-label">Notification</p>
+      </a>
+      <form method="post" action="{% url 'account_logout' %}">
+        {% csrf_token %}
+        <button class="logo mb-1 d-flex align-items-center text-secondary sidebar" type="submit">
+          <i class="bi bi-power h5 nav-icon" aria-hidden="true"></i><p class="nav-label">Log Out</p>
+        </button>
+      </form>
+    </div>
   </div>
-</nav>
+</header>
+{% endwith %}

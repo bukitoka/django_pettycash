@@ -16,14 +16,16 @@ class AccountListView(SearchListView):
 class AccountCreateView(ModalCreateView):
     model = PettyCashAccount
     form_class = AccountForm
-    title = "Add account"
+    title = "Add New Account"
+    submit_label = "Save Account"
     success_url = reverse_lazy("pettycash_account")
 
 
 class AccountUpdateView(ModalUpdateView):
     model = PettyCashAccount
     form_class = AccountForm
-    title = "Update account"
+    title = "Update Account"
+    submit_label = "Update Account"
     success_url = reverse_lazy("pettycash_account")
 
 

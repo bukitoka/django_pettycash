@@ -1,32 +1,35 @@
-{% load pettycash %}
+{% load static pettycash %}
 <div class="table-responsive">
-  <table class="table table-hover mb-0">
-    <thead><tr><th>Date</th><th class="text-end">Amount</th><th>Description</th><th>Type</th><th>Account</th><th>Category</th><th>User</th><th>Location</th><th>Receipt</th><th class="text-end">Action</th></tr></thead>
+  <table class="table">
+    <thead><tr><th>No</th><th>Date</th><th>Amount</th><th>Description</th><th>Type</th><th>Account</th><th>Category</th><th>User</th><th>Location</th><th>Receipt</th><th>Action</th></tr></thead>
     <tbody>
       {% for item in object_list %}
         <tr>
+          <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
           <td>{{ item.date|date:"Y-m-d" }}</td>
-          <td class="text-end stat-value {% if item.type == 'income' %}text-success{% else %}text-danger{% endif %}">{{ item.amount|rupiah }}</td>
-          <td class="wrap">{{ item.description }}</td>
+          <td class="{% if item.type == 'income' %}text-success{% else %}text-danger{% endif %}">{{ item.amount|rupiah }}</td>
+          <td>{{ item.description }}</td>
           <td>{% include "transaction/_type.html" %}</td>
           <td>{{ item.account.name }}</td>
           <td>{{ item.category.name }}</td>
           <td>{{ item.user.username }}</td>
           <td>{{ item.location.site }}</td>
           <td>
-            {% if item.receipt %}
-              <a href="{% url 'transaction_receipt' item.pk %}" target="_blank" rel="noopener"><i class="bi bi-paperclip"></i> View</a>
+            {% if not item.receipt %}
+              <img class="receipt-thumb" src="{% static 'images/no-image.jpg' %}" alt="No receipt">
+            {% elif item.receipt.name|slice:"-4:" == ".pdf" %}
+              <a href="{% url 'transaction_receipt' item.pk %}" target="_blank" rel="noopener" aria-label="View receipt"><i class="bi bi-file-earmark-pdf fs-2 text-purple"></i></a>
             {% else %}
-              <span class="text-body-secondary">—</span>
+              <button type="button" class="receipt-thumb" data-receipt="{% url 'transaction_receipt' item.pk %}" aria-label="View receipt"><img class="receipt-thumb" src="{% url 'transaction_receipt' item.pk %}" alt="" loading="lazy"></button>
             {% endif %}
           </td>
-          <td class="text-end">
+          <td>
             {% url 'transaction_update' item.pk as edit_url %}{% url 'transaction_delete' item.pk as delete_url %}
             {% include "core/row_actions.html" %}
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="10" class="text-center text-body-secondary py-4">No transactions found.</td></tr>
+        <tr><td colspan="11" class="text-center">No data available in table</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -1,4 +1,4 @@
-// htmx glue: modal forms, toasts, rupiah inputs and live notifications.
+// htmx glue: popup forms, alerts, receipts, report tables and live notifications.
 (() => {
   const modalElement = document.getElementById("modal");
   const modal = () => bootstrap.Modal.getOrCreateInstance(modalElement);
@@ -15,46 +15,114 @@
     if (event.detail.target.id === "modal-content") modal().show();
   });
 
+  document.body.addEventListener("htmx:afterSettle", setUpTables);
+
   document.body.addEventListener("htmx:responseError", () => {
-    showToast("Something went wrong. Please try again.", "danger");
+    Swal.fire("Oopss!", "Something went wrong. Please try again.", "error");
   });
 
   document.body.addEventListener("crud:saved", (event) => {
     modal().hide();
-    showToast(event.detail.message, "success");
+    Swal.fire("Success", event.detail.message, "success");
   });
 
-  function showToast(title, variant = "primary", body = "") {
-    const toast = document.createElement("div");
-    toast.className = `toast text-bg-${variant} border-0`;
-    toast.setAttribute("role", "status");
-    const content = document.createElement("div");
-    content.className = "toast-body";
-    const strong = document.createElement("strong");
-    strong.textContent = title;
-    content.append(strong);
-    if (body) {
-      const detail = document.createElement("div");
-      detail.textContent = body;
-      content.append(detail);
+  document.addEventListener("click", (event) => {
+    const remove = event.target.closest("[data-delete-url]");
+    if (remove) {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, delete it!",
+      }).then((result) => {
+        if (result.isConfirmed) htmx.ajax("POST", remove.dataset.deleteUrl, { swap: "none" });
+      });
     }
-    toast.append(content);
-    document.getElementById("toasts").append(toast);
-    toast.addEventListener("hidden.bs.toast", () => toast.remove());
-    bootstrap.Toast.getOrCreateInstance(toast, { delay: 3500 }).show();
-  }
+
+    const receipt = event.target.closest("[data-receipt]");
+    if (receipt) {
+      Swal.fire({
+        imageUrl: receipt.dataset.receipt,
+        imageAlt: "receipt",
+        width: "40rem",
+        padding: "2rem",
+        showConfirmButton: false,
+        showCloseButton: true,
+      });
+    }
+  });
 
   document.addEventListener("change", (event) => {
     if (event.target.matches("[data-autosubmit]")) event.target.form.submit();
+    if (event.target.matches(".custom-file input[type=file]")) {
+      const label = event.target.parentElement.querySelector(".custom-file-label");
+      label.textContent = event.target.files[0]?.name ?? "Choose file";
+    }
   });
 
   // Thousands separators while typing amounts: 1500000 -> 1.500.000
   document.addEventListener("input", (event) => {
-    if (!event.target.matches("[data-rupiah]")) return;
-    const negative = event.target.value.trim().startsWith("-") ? "-" : "";
-    const digits = event.target.value.replace(/\D/g, "");
-    event.target.value = negative + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    if (event.target.matches("[data-rupiah]")) {
+      const negative = event.target.value.trim().startsWith("-") ? "-" : "";
+      const digits = event.target.value.replace(/\D/g, "");
+      event.target.value = negative + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    if (event.target.matches("[data-table-search]")) {
+      const table = document.getElementById(event.target.dataset.tableSearch);
+      showPage(table, 1, event.target.value);
+    }
   });
+
+  // Search and paging for tables that are rendered in full (reports).
+  function showPage(table, page, term = table.dataset.term || "") {
+    const rows = [...table.tBodies[0].rows].filter((row) => !row.hasAttribute("data-empty"));
+    const needle = term.trim().toLowerCase();
+    const matches = rows.filter((row) => row.textContent.toLowerCase().includes(needle));
+    const size = Number(table.dataset.paginate);
+    const pages = Math.max(1, Math.ceil(matches.length / size));
+    const current = Math.min(Math.max(page, 1), pages);
+    const start = (current - 1) * size;
+
+    table.dataset.term = term;
+    rows.forEach((row) => row.classList.add("d-none"));
+    matches.slice(start, start + size).forEach((row) => row.classList.remove("d-none"));
+
+    const pager = document.querySelector(`[data-pager="${table.id}"]`);
+    pager.classList.toggle("d-none", rows.length === 0);
+    pager.querySelector("[data-pager-info]").textContent =
+      `Showing ${matches.length ? start + 1 : 0} to ${Math.min(start + size, matches.length)} ` +
+      `of ${matches.length} entries`;
+
+    const link = (label, target, { active = false, disabled = false } = {}) => {
+      const item = document.createElement("li");
+      item.className = `page-item${active ? " active" : ""}${disabled ? " disabled" : ""}`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "page-link";
+      button.textContent = label;
+      button.addEventListener("click", () => showPage(table, target));
+      item.append(button);
+      return item;
+    };
+    const numbers = [];
+    for (let n = Math.max(1, current - 2); n <= Math.min(pages, current + 2); n++) {
+      numbers.push(link(n, n, { active: n === current }));
+    }
+    pager.querySelector(".pagination").replaceChildren(
+      link("First", 1, { disabled: current === 1 }),
+      link("Previous", current - 1, { disabled: current === 1 }),
+      ...numbers,
+      link("Next", current + 1, { disabled: current === pages }),
+      link("Last", pages, { disabled: current === pages }),
+    );
+  }
+
+  function setUpTables() {
+    document.querySelectorAll("table[data-paginate]").forEach((table) => {
+      if (!table.dataset.term) showPage(table, 1);
+    });
+  }
 
   // Notifications are kept for this browser tab only.
   const STORE = "notifications";
@@ -72,12 +140,11 @@
     list.replaceChildren(
       ...items.map((item) => {
         const row = document.createElement("li");
-        row.className = "list-group-item";
-        const title = document.createElement("div");
-        title.className = "fw-semibold";
+        row.className = "card p-3 mb-2 rounded border-0 text-purple bg-purple-low";
+        const title = document.createElement("h6");
+        title.className = "mb-1";
         title.textContent = item.message;
         const detail = document.createElement("div");
-        detail.className = "small text-body-secondary";
         detail.textContent = `${item.detail} (${item.time})`;
         row.append(title, detail);
         return row;
@@ -103,13 +170,13 @@
       sessionStorage.setItem(STORE, JSON.stringify([item, ...read()].slice(0, 50)));
       markRead();
       renderNotifications();
-      showToast(data.message, "primary", data.detail);
     });
     socket.addEventListener("close", () => {
       setTimeout(() => connect(Math.min(delay * 2, 30000)), delay);
     });
   }
 
+  setUpTables();
   markRead();
   renderNotifications();
   connect();

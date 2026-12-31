@@ -1,17 +1,24 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-    <h1 class="h4 mb-0 me-auto">{% block heading %}{% endblock %}</h1>
-    <input class="form-control w-auto" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search…" aria-label="Search"
-           hx-get="{{ request.path }}" hx-trigger="input changed delay:300ms, search" hx-target="#results" hx-push-url="true">
-    <button class="btn btn-primary" type="button" hx-get="{% block create_url %}{% endblock %}" hx-target="#modal-content">
-      <i class="bi bi-plus-lg me-1"></i>{% block create_label %}Add{% endblock %}
-    </button>
-  </div>
-  <div class="card shadow-sm">
-    <div id="results">
-      {% block table %}{% endblock %}
+  <div class="card card-ext pt-3">
+    <div class="d-flex px-3 mt-1">
+      <h5 class="pt-2">{% block heading %}{% endblock %}</h5>
+    </div>
+    <div class="mt-3">
+      <div class="toolbar d-flex flex-wrap gap-2 px-3 mb-3">
+        <div class="input-group me-auto" style="width: 350px;">
+          <span class="btn iconfield d-flex align-items-center"><i class="bi bi-search"></i></span>
+          <input class="form-control inputfield" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search ..." aria-label="Search"
+                 hx-get="{{ request.path }}" hx-trigger="input changed delay:300ms, search" hx-target="#results" hx-push-url="true">
+        </div>
+        <button class="btn btn-purple px-3 rounded" type="button" hx-get="{% block create_url %}{% endblock %}" hx-target="#modal-content">
+          <i class="bi bi-plus-lg me-2"></i>{% block create_label %}Add{% endblock %}
+        </button>
+      </div>
+      <div id="results">
+        {% block table %}{% endblock %}
+      </div>
     </div>
   </div>
 {% endblock %}

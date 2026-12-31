@@ -8,7 +8,12 @@ class BootstrapFormMixin(forms.BaseForm):
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
             widget = field.widget
-            css = "form-select" if isinstance(widget, forms.Select) else "form-control"
+            if isinstance(widget, forms.Select):
+                css = "form-select"
+            elif isinstance(widget, forms.FileInput):
+                css = "custom-file-input"
+            else:
+                css = "form-control specialform"
             if self.is_bound and name in self.errors:
                 css += " is-invalid"
             widget.attrs["class"] = css

@@ -53,10 +53,11 @@ class SearchListView(LoginRequiredMixin, ListView):
 class ModalFormMixin(LoginRequiredMixin, FormMixin):
     template_name = "core/modal_form.html"
     title = ""
-    success_message = "Saved"
+    submit_label = "Save"
+    success_message = ""
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(title=self.title, **kwargs)
+        return super().get_context_data(title=self.title, submit_label=self.submit_label, **kwargs)
 
     def form_valid(self, form):
         form.save()
@@ -64,16 +65,16 @@ class ModalFormMixin(LoginRequiredMixin, FormMixin):
 
 
 class ModalCreateView(ModalFormMixin, CreateView):
-    pass
+    success_message = "Data berhasil ditambahkan"
 
 
 class ModalUpdateView(ModalFormMixin, UpdateView):
-    pass
+    success_message = "Data berhasil diedit"
 
 
 class ModalDeleteView(LoginRequiredMixin, DeleteView):
-    template_name = "core/modal_delete.html"
+    http_method_names = ["post"]  # the confirmation is asked in the browser
 
     def form_valid(self, form):
         self.object.delete()
-        return saved_response("Deleted")
+        return saved_response("Data berhasil dihapus")

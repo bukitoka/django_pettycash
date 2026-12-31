@@ -1,6 +1,6 @@
 {% extends "core/list_page.html" %}
 {% block title %}Location · Django PettyCash{% endblock %}
-{% block heading %}Location{% endblock %}
+{% block heading %}<i class="bi bi-geo-alt-fill text-purple me-3"></i>Location{% endblock %}
 {% block create_url %}{% url 'location_create' %}{% endblock %}
-{% block create_label %}Add location{% endblock %}
+{% block create_label %}Add Location{% endblock %}
 {% block table %}{% include "location/_table.html" %}{% endblock %}

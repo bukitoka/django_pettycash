@@ -1,6 +1,6 @@
 {% load allauth %}
 <{% if attrs.href %}a href="{{ attrs.href }}"{% else %}button{% endif %}
-  class="btn {% if 'danger' in attrs.tags %}btn-danger{% elif 'secondary' in attrs.tags or 'link' in attrs.tags %}btn-outline-secondary{% else %}btn-primary{% endif %} w-100 mt-2"
+  class="btn {% if 'danger' in attrs.tags %}btn-danger{% elif 'secondary' in attrs.tags or 'link' in attrs.tags %}bg-purple-low text-purple{% else %}btn-purple{% endif %} w-100 py-2 mt-2"
   {% if attrs.form %}form="{{ attrs.form }}"{% endif %}
   {% if attrs.id %}id="{{ attrs.id }}"{% endif %}
   {% if attrs.name %}name="{{ attrs.name }}"{% endif %}

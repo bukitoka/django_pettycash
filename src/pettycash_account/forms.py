@@ -10,4 +10,5 @@ class AccountForm(BootstrapFormMixin, forms.ModelForm):
 
     class Meta:
         model = PettyCashAccount
-        fields = ("name", "balance", "group", "description")
+        fields = ("name", "balance", "description", "group")
+        widgets = {"description": forms.Textarea(attrs={"rows": 2})}

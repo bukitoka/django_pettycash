@@ -1,0 +1,65 @@
+{% load pettycash %}
+<section class="card card-ext pt-3 mb-4" id="report-{{ report.period }}">
+  <div class="d-flex flex-wrap px-3 mt-1">
+    <h5 class="pt-2"><i class="bi bi-cloud-arrow-down-fill text-purple me-3"></i>{{ report.period|title }} Report</h5>
+    <div class="bg-purple-low text-purple px-3 pt-3 pb-0 card rounded border-0 ms-auto"><p>Period: <span>{{ report.start|date:"d F Y" }} - {{ report.end|date:"d F Y" }}</span></p></div>
+  </div>
+  <div class="mt-4">
+    <div class="toolbar d-flex flex-wrap gap-2 px-3 mb-3">
+      <div class="input-group" style="width: 250px;">
+        <span class="btn iconfield d-flex align-items-center"><i class="bi bi-filter"></i></span>
+        <select class="form-select" name="account" aria-label="Account" hx-get="{% url 'report' %}" hx-target="#report-{{ report.period }}" hx-swap="outerHTML">
+          <option value="">All Account</option>
+          {% for account in accounts %}<option value="{{ account.pk }}" {% if account.pk == report.account.pk %}selected{% endif %}>{{ account.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="input-group ms-auto" style="width: 250px;">
+        <span class="btn iconfield d-flex align-items-center"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control inputfield" placeholder="Search ..." aria-label="Search" data-table-search="table-{{ report.period }}">
+      </div>
+      <a class="btn btn-purple px-3 ms-1 rounded d-flex align-items-center" href="{% url 'report_pdf' report.period %}?account={{ report.account.pk|default:'' }}">
+        <i class="bi bi-download me-2"></i>Download
+      </a>
+    </div>
+    <div class="table-responsive">
+      <table class="table" id="table-{{ report.period }}" data-paginate="10">
+        <thead><tr><th>Date</th><th>Amount</th><th>Description</th><th>Type</th><th>Account</th><th>Category</th><th>User</th><th>Location</th></tr></thead>
+        <tbody>
+          {% for item in report.transactions %}
+            <tr>
+              <td>{{ item.date|date:"Y-m-d" }}</td>
+              <td class="{% if item.type == 'income' %}text-success{% else %}text-danger{% endif %}">{{ item.amount|rupiah }}</td>
+              <td>{{ item.description }}</td>
+              <td>{% include "transaction/_type.html" %}</td>
+              <td>{{ item.account.name }}</td>
+              <td>{{ item.category.name }}</td>
+              <td>{{ item.user.username }}</td>
+              <td>{{ item.location.site }}</td>
+            </tr>
+          {% empty %}
+            <tr data-empty><td colspan="8" class="text-center">No data available in this period.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="px-3 py-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 d-none" data-pager="table-{{ report.period }}">
+      <span data-pager-info></span>
+      <ul class="pagination mb-0"></ul>
+    </div>
+    <div class="px-3 mb-3">
+      <div class="card px-3 pt-3 pb-0 rounded bg-purple-low border-0 fw-bold text-purple">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="d-flex"><p class="me-auto">Total Income</p><p>{{ report.income_total|rupiah }}</p></div>
+            <div class="d-flex"><p class="me-auto">Total Expense</p><p>{{ report.expense_total|rupiah }}</p></div>
+          </div>
+          <div class="col-md-4"></div>
+          <div class="col-md-4">
+            <div class="d-flex"><p class="me-auto">Opening Balance</p><p>{{ report.opening_balance|rupiah }}</p></div>
+            <div class="d-flex"><p class="me-auto">Closing Balance</p><p>{{ report.closing_balance|rupiah }}</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -2,8 +2,10 @@ import json
 import tempfile
 from datetime import date
 
+from allauth.account.models import EmailAddress
 from channels.testing import WebsocketCommunicator
 from django.contrib.auth.models import AnonymousUser, User
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -63,6 +65,51 @@ class Fixtures(TestCase):
         return values | overrides
 
 
+@override_settings(STORAGES=STORAGES)
+class LoginTests(Fixtures):
+    def setUp(self):
+        cache.clear()  # allauth counts failed logins in the cache
+
+    def verify_email(self):
+        EmailAddress.objects.create(
+            user=self.user, email=self.user.email, verified=True, primary=True
+        )
+
+    def sign_in(self, password=None, **extra):
+        data = {"login": self.user.email, "password": password or "demo-pass-123"} | extra
+        return self.client.post(reverse("account_login"), data)
+
+    def assert_signed_out(self):
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_correct_password_opens_the_dashboard(self):
+        self.verify_email()
+        self.assertRedirects(self.sign_in(), reverse("dashboard"))
+        self.assertEqual(self.client.session["_auth_user_id"], str(self.user.pk))
+
+    def test_login_returns_to_the_requested_page(self):
+        self.verify_email()
+        response = self.sign_in(next=reverse("location"))
+        self.assertRedirects(response, reverse("location"))
+
+    def test_wrong_password_is_rejected(self):
+        self.verify_email()
+        response = self.sign_in("wrong-password")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors)
+        self.assert_signed_out()
+
+    def test_unverified_email_cannot_sign_in(self):
+        self.assertRedirects(self.sign_in(), reverse("account_email_verification_sent"))
+        self.assert_signed_out()
+
+    def test_log_out_ends_the_session(self):
+        self.verify_email()
+        self.sign_in()
+        self.client.post(reverse("account_logout"))
+        self.assert_signed_out()
+
+
 @override_settings(STORAGES=STORAGES, MEDIA_ROOT=tempfile.mkdtemp())
 class PageTests(Fixtures):
     def test_pages_need_a_login(self):
@@ -80,13 +127,25 @@ class PageTests(Fixtures):
             with self.subTest(name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
 
-    def test_login_page_renders(self):
-        self.assertContains(self.client.get(reverse("account_login")), "auth-card")
+    def test_auth_pages_keep_the_login_design(self):
+        for name in ("account_login", "account_signup", "account_reset_password"):
+            with self.subTest(name):
+                self.assertContains(self.client.get(reverse(name)), "login-content")
+
+    def test_report_card_rerenders_alone(self):
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("report"),
+            {"account": self.account.pk},
+            headers={"HX-Request": "true", "HX-Target": "report-monthly"},
+        )
+        self.assertContains(response, "Monthly Report")
+        self.assertNotContains(response, "Weekly Report")
 
     def test_search_returns_only_the_table(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse("location"), {"q": "nowhere"}, headers=HTMX)
-        self.assertContains(response, "No locations found")
+        self.assertContains(response, "No data available in table")
         self.assertNotContains(response, "<html")
 
     def test_location_crud(self):
@@ -141,7 +200,7 @@ class PageTests(Fixtures):
         response = self.client.post(
             reverse("transaction_create"), self.transaction_data(receipt=upload)
         )
-        self.assertContains(response, "invalid-feedback")
+        self.assertContains(response, "help-block")
         self.assertFalse(PettyCashTransaction.objects.exists())
 
     def test_report_pdf(self):
@@ -180,8 +239,8 @@ class ServiceTests(Fixtures):
 
 class UnitTests(SimpleTestCase):
     def test_rupiah(self):
-        self.assertEqual(rupiah(1_500_000), "Rp 1.500.000")
-        self.assertEqual(rupiah(-2_000), "-Rp 2.000")
+        self.assertEqual(rupiah(1_500_000), "Rp. 1.500.000")
+        self.assertEqual(rupiah(-2_000), "-Rp. 2.000")
 
     async def test_websocket_rejects_anonymous_users(self):
         communicator = WebsocketCommunicator(NotificationConsumer.as_asgi(), "/notifications/")

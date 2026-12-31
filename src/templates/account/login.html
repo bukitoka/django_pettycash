@@ -1,0 +1,21 @@
+{% extends "allauth/layouts/base.html" %}
+{% load socialaccount %}
+
+{% block head_title %}Login{% endblock head_title %}
+
+{% block content %}
+  <div class="h6 text-center mb-4">LOGIN</div>
+  <form method="post" action="{% url 'account_login' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {{ redirect_field }}
+    <button type="submit" class="btn btn-purple masuk">LOGIN</button>
+  </form>
+  {% get_providers as providers %}
+  {% if providers %}
+    <form method="post" action="{% provider_login_url 'google' %}">
+      {% csrf_token %}
+      <button type="submit" id="login_google" class="btn bg-purple-low text-purple google mt-0"><i class="bi bi-google me-2"></i>LOGIN WITH GOOGLE</button>
+    </form>
+  {% endif %}
+{% endblock content %}

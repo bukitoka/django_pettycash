@@ -1,12 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Report · Django PettyCash{% endblock %}
 {% block content %}
-  <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
-    <h1 class="h4 mb-0 me-auto">Report</h1>
-    <form class="d-flex flex-wrap gap-2" method="get" hx-get="{% url 'report' %}" hx-target="#results" hx-trigger="change" hx-push-url="true">
-      <div><label class="form-label small mb-1" for="{{ form.account.id_for_label }}">Account</label>{{ form.account }}</div>
-      <div><label class="form-label small mb-1" for="{{ form.date.id_for_label }}">Date</label>{{ form.date }}</div>
-    </form>
-  </div>
-  <div id="results">{% include "report/_results.html" %}</div>
+  {% for report in reports %}{% include "report/_card.html" %}{% endfor %}
 {% endblock %}
